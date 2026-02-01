@@ -4,42 +4,83 @@
 
 ## 📐 1. Face Detection: HOG (Histograms of Oriented Gradients)
 
-[EN] Face detection is the first step. We use HOG, which looks at the distribution of intensity gradients or edge directions. This method is computationally efficient and works well under varying lighting conditions.
+[EN] Face detection is the process of locating a human face in an image. We use the **HOG** method, which works by extracting the distribution of intensity gradients or edge directions.
 
-[TH] การตรวจจับใบหน้าเป็นขั้นตอนแรก เราใช้เทคนิค HOG ซึ่งพิจารณาการกระจายตัวของความเข้มข้นของ Gradient หรือทิศทางของขอบภาพ วิธีนี้มีประสิทธิภาพในการคำนวณสูงและทำงานได้ดีภายใต้สภาวะแสงที่หลากหลาย
+![HOG Face Detection Concept](hog_face_detection_concept_1769927914341.png)
+*Figure 1: Visualization of directional gradients (HOG descriptors) mapped over a face grid.*
 
----
+[TH] การตรวจจับใบหน้าคือกระบวนการค้นหาตำแหน่งของใบหน้ามนุษย์ในรูปภาพ เราใช้วิธี **HOG** ซึ่งทำงานโดยการสกัดการกระจายตัวของ Gradient ของความเข้มข้น หรือทิศทางของขอบภาพ
 
-## 📍 2. Facial Landmarks
+**[EN] How it works:**
 
-[EN] Once a face is detected, the system identifies **68 specific points** (landmarks) on the face, such as the corners of the eyes, the tip of the nose, and the outline of the lips. These points are used to "align" the face before creating an embedding.
+- The image is broken down into small connected regions called **cells**.
+- For each cell, a histogram of gradient directions is compiled.
+- These histograms are combined to form a **descriptor** that represents the shape of the face.
 
-[TH] หลังจากตรวจพบใบหน้า ระบบจะระบุ **จุดเด่น 68 จุด** (Landmarks) บนใบหน้า เช่น มุมตา ปลายจมูก และขอบริมฝีปาก จุดเหล่านี้ใช้ในการ "จัดวาง" (Align) ใบหน้าให้ตรงก่อนนำไปสร้าง Embedding
+**[TH] ขั้นตอนการทำงาน:**
 
----
-
-## 🔢 3. Facial Embeddings (128D Vector)
-
-[EN] This is the core of modern face recognition. A Deep Neural Network (ResNet-34) processes the aligned face image and converts it into a **128-dimensional vector** (list of 128 numbers).
-
-- **Property:** Two images of the same person will produce vectors that are mathematically "close" to each other.
-- **Dimensionality:** Each number represents a subtle abstract feature learned by the AI.
-
-[TH] นี่คือหัวใจสำคัญของการจดจำใบหน้าสมัยใหม่ โครงข่ายประสาทเทียมเชิงลึก (ResNet-34) จะประมวลผลภาพใบหน้าและแปลงเป็น **เวกเตอร์ 128 มิติ** (รายการตัวเลข 128 ตัว)
-
-- **คุณสมบัติ:** ภาพสองภาพของคนคนเดียวกันจะสร้างเวกเตอร์ที่ "ใกล้เคียง" กันในทางคณิตศาสตร์
-- **มิติข้อมูล:** ตัวเลขแต่ละตัวแสดงถึงคุณลักษณะนามธรรมที่ AI เรียนรู้ได้
+- รูปภาพถูกแบ่งออกเป็นส่วนย่อยๆ ที่เชื่อมต่อกันเรียกว่า **Cell**
+- ในแต่ละ Cell จะมีการรวบรวม Histogram ของทิศทาง Gradient
+- Histogram เหล่านี้ถูกนำมารวมกันเป็น **Descriptor** เพื่อแสดงรูปร่างของใบหน้า
 
 ---
 
-## 📏 4. Euclidean Distance & Matching
+## 📍 2. Facial Landmarks (68-Point Model)
 
-[EN] To identify a person, we calculate the **Euclidean Distance** between the current face vector and all vectors stored in our database.
+[EN] After a face is detected, we need to understand its orientation. The system identifies **68 unique points** on the face.
 
-- **Threshold (Tolerance):** If the distance is less than **0.6**, the system considers it a match.
-- **Formula:** $d = \sqrt{\sum_{i=1}^{n} (q_i - p_i)^2}$
+![Facial Landmark Analysis - 68 Points](face_landmarks_68_points_1769927930848.png)
+*Figure 2: The 68-point facial landmark mesh used for alignment and normalization.*
 
-[TH] ในการระบุตัวตน เราจะคำนวณ **ระยะทางยุคลิด (Euclidean Distance)** ระหว่างเวกเตอร์ใบหน้าปัจจุบันและเวกเตอร์ทั้งหมดที่เก็บไว้ในฐานข้อมูล
+[TH] หลังจากตรวจใบหน้าพบแล้ว ระบบจำเป็นต้องเข้าใจทิศทางของใบหน้า โดยจะระบุ **จุดเด่น 68 จุด** ที่เป็นเอกลักษณ์บนใบหน้า
 
-- **เกณฑ์การตัดสิน (Tolerance):** หากระยะทางน้อยกว่า **0.6** ระบบจะถือว่าเป็นการจับคู่ที่ถูกต้อง
-- **สูตรคำนวณ:** $d = \sqrt{\sum_{i=1}^{n} (q_i - p_i)^2}$
+**[EN] Purpose of Landmarks:**
+
+- **Alignment:** Rotate and scale the face so that the eyes and mouth are in standard positions, regardless of how the person is looking at the camera.
+- **Normalization:** Ensures consistency before high-level feature extraction.
+
+**[TH] วัตถุประสงค์ของ Landmarks:**
+
+- **Alignment:** การหมุนและปรับขนาดใบหน้าเพื่อให้ตาและปากอยู่ในตำแหน่งมาตรฐาน ไม่ว่าคนจะมองมาที่กล้องในมุมใดก็ตาม
+- **Normalization:** เพื่อให้แน่ใจว่าข้อมูลมีความสม่ำเสมอก่อนเข้าสู่ขั้นตอนการแยกคุณลักษณะ (Feature Extraction)
+
+---
+
+## 🔢 3. Facial Embeddings (Deep Metric Learning)
+
+[EN] Instead of comparing pixels, we convert the face into a compact mathematical representation called an **Embedding**.
+
+![Face Embedding Projection](face_embedding_projection_1769927948598.png)
+*Figure 3: Representation of face embeddings as points in a multi-dimensional feature space.*
+
+[TH] แทนที่จะเปรียบเทียบจากพิกเซลโดยตรง เราจะแปลงใบหน้าให้กลายเป็นตัวแทนทางคณิตศาสตร์ที่กระชับ เรียกว่า **Embedding**
+
+**[EN] The ResNet-34 Model:**
+
+- We use a pre-trained **ResNet-34** network.
+- It maps the aligned face image to a **128-dimensional vector**.
+- In this vector space, images of the **same person** are clustered together, while images of **different people** are pushed far apart.
+
+**[TH] โมเดล ResNet-34:**
+
+- เราใช้เครือข่าย **ResNet-34** ที่ผ่านการฝึกฝนมาแล้ว (Pre-trained)
+- โดยจะแปลงภาพใบหน้าที่จัดวางแล้วให้เป็น **เวกเตอร์ 128 มิติ**
+- ในพื้นที่เวกเตอร์นี้ รูปภาพของ **คนคนเดียวกัน** จะถูกจัดกลุ่มรวมกัน ในขณะที่รูปภาพของ **คนละคน** จะอยู่ห่างกัน
+
+---
+
+## 📏 4. Euclidean Distance: Making a Match
+
+[EN] Identification is based on the mathematical distance between two vectors.
+
+[TH] การระบุตัวตนอ้างอิงจากระยะทางทางคณิตศาสตร์ระหว่างเวกเตอร์สองตัว
+
+**[EN] Comparison Logic:**
+
+- If the **Euclidean Distance** between the live face and a database entry is $\leq 0.6$, they are considered a match.
+- A lower **Tolerance** (e.g., 0.4) increases security but might cause the system to fail to recognize you in poor lighting.
+
+**[TH] ตรรกะการเปรียบเทียบ:**
+
+- หาก **ระยะทางยุคลิด (Euclidean Distance)** ระหว่างใบหน้าปัจจุบันและข้อมูลในฐานข้อมูล $\leq 0.6$ จะถือว่าเป็นการจับคู่ที่ถูกต้อง
+- การปรับค่า **Tolerance** ให้ต่ำลง (เช่น 0.4) จะเพิ่มความปลอดภัยให้สูงขึ้น แต่อาจทำให้ระบบจดจำไม่ได้ง่ายขึ้นในที่แสงน้อย
