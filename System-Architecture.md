@@ -1,42 +1,32 @@
 # System Architecture | สถาปัตยกรรมระบบ
 
----
+## 📌 Overview | ภาพรวมข้อมูล
+[EN] The system is designed to be highly responsive by separating specialized tasks into different threads.
+[TH] ระบบถูกออกแบบมาให้มีการตอบสนองที่รวดเร็วโดยการแยกงานเฉพาะทางออกเป็นหลาย Thread
 
-## 🏗️ Hardware & Software Flow | ข้อมูลการประมวลผล
-
-[EN] The system follows a decoupled architecture where video capture and face recognition run on separate threads to ensure a smooth user experience (Lag-free GUI).
-
-[TH] ระบบใช้โครงสร้างแบบแยกส่วน (Decoupled Architecture) โดยที่การจับภาพวิดีโอและการจดจำใบหน้าทำงานบนเธรด (Thread) ที่แยกจากกัน เพื่อให้หน้าจอ GUI ทำงานได้อย่างลื่นไหลไม่มีการกระตุก
-
-### 🔄 Logic Workflow | ลำดับการทำงาน
-
-1. **Frame Capture (VideoThread):** Captures raw frames from the webcam at 30 FPS.
-    *(จับภาพดิบจากกล้องเว็บแคมที่ความเร็ว 30 FPS)*
-2. **Preprocessing:** Resizes the image to 25% of its original size to reduce CPU load during detection.
-    *(ปรับขนาดภาพเหลือ 25% เพื่อลดภาระการประมวลผลของ CPU ในขั้นตอนการตรวจจับ)*
-3. **HOG Detection:** Locates faces within the frame using Histograms of Oriented Gradients.
-    *(ระบุตำแหน่งใบหน้าในเฟรมด้วยเทคนิค HOG)*
-4. **Embedding Generation:** Converts the detected face into a 128D mathematical vector (Embedding).
-    *(แปลงใบหน้าที่ตรวจพบให้เป็นเวกเตอร์คณิตศาสตร์ขนาด 128 มิติ)*
-5. **Matching:** Compares the live embedding with stored embeddings in the `known_faces/` directory using Euclidean Distance.
-    *(เปรียบเทียบ vector ปัจจุบันกับข้อมูลที่มีในฐานข้อมูลโดยใช้ระยะทางยุคลิด)*
-
----
-
-## 🧵 Threading Model | รูปแบบการจัดการเธรด
-
+## 📊 Component Diagram | แผนผังองค์ประกอบ
 ```mermaid
 graph TD
-    A[Webcam] --> B[VideoThread]
-    B --> C{GUI Update - 30 FPS}
-    B -- "Every Frame (if idle)" --> D[RecognitionWorker]
-    D --> E[Resizing & RGB Conv]
-    E --> F[Detection & Encoding]
-    F --> G[Comparison with DB]
-    G --> H[Return Results to GUI]
-    H --> C
+    A[Webcam] -->|Raw Frames| B(Video Thread)
+    B -->|Current Frame| C{GUI Display}
+    B -->|Frame for Processing| D(Recognition Worker)
+    D -->|YuNet| E[Face Detection]
+    E -->|SFace| F[Face Recognition]
+    F -->|Result: Name + Box| G(GUI Thread)
+    G -->|Update UI| C
+    G -->|IoT Enabled?| H{Logic Controller}
+    H -->|Match?| I[IoT Worker Thread]
+    I -->|HTTP Request| J[ESP32 / IoT Device]
 ```
 
-[EN] By using `pyqtSignal` and `QThread`, we avoid blocking the main UI thread during the heavy encoding process, which can take 100-200ms depending on hardware.
+## 🔄 Threading Model | รูปแบบการทำงานของ Thread
+1.  **Main/GUI Thread**: [EN] Handles UI and user input. [TH] จัดการหน้าจอและการทำงานของผู้ใช้
+2.  **Video Thread**: [EN] Fetches frames at 30 FPS. [TH] ดึงภาพจากกล้องที่ความเร็ว 30 FPS
+3.  **Recognition Worker**: [EN] Runs AI models (YuNet/SFace) asynchronously. [TH] ประมวลผลโมเดล AI แบบขนาน
+4.  **IoT Worker**: [EN] Handles network requests to ESP32. [TH] จัดการการส่งข้อมูลไปยัง ESP32
 
-[TH] การใช้ `pyqtSignal` และ `QThread` ช่วยให้เราสามารถประมวลผลการเข้ารหัสใบหน้าที่หนักหน่วง (ใช้เวลา 100-200ms) ได้โดยไม่ทำให้หน้าจอกราฟิกค้าง
+## 🛠️ Technology Stack | เทคโนโลยีที่ใช้
+- **Language**: Python 3.12/3.13
+- **Graphics**: PyQt6
+- **Computer Vision**: OpenCV (DNN Module)
+- **AI Models**: YuNet (Detection) & SFace (Recognition)

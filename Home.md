@@ -19,9 +19,11 @@
 
 1. **[System Architecture](System-Architecture):** Understand the pipeline from hardware to software.
     *(ทำความเข้าใจโครงสร้างระบบจากฮาร์ดแวร์สู่ซอฟต์แวร์)*
-2. **[Theory & Concept](Theory-Concept):** Learn about HOG, Landmarks, and Euclidean Distance.
-    *(เรียนรู้เกี่ยวกับ HOG, Landmarks และระยะทางยุคลิด)*
-3. **[Lab Manual](Lab-Manual):** Practical exercises to test your system and verify results.
+2. **[Theory & Concept](Theory-Concept):** Learn about YuNet, SFace, and Cosine Similarity.
+    *(เรียนรู้เกี่ยวกับ YuNet, SFace และการวัดค่าความคล้ายคลึงแบบโคไซน์)*
+3. **[Hardware Integration](Hardware-Integration):** Connect ESP32 and Solenoid Lock via WiFi.
+    *(การเชื่อมต่อ ESP32 และกลอนประตูไฟฟ้าผ่าน WiFi)*
+4. **[Lab Manual](Lab-Manual):** Practical exercises to test your system and verify results.
     *(ฝึกปฏิบัติเพื่อทดสอบระบบและตรวจสอบผลลัพธ์)*
 
 ---

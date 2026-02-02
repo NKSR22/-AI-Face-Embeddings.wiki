@@ -1,41 +1,41 @@
-# Lab Manual | คู่มือการทดลอง (LAB)
+# Lab Manual | ใบงานการทดลอง
 
----
+## 🎯 Objective | วัตถุประสงค์
+[EN] To understand the workflow of a modern face recognition system and its integration with IoT devices.
+[TH] เพื่อทำความเข้าใจขั้นตอนการทำงานของระบบจดจำใบหน้าสมัยใหม่และการเชื่อมต่อกับอุปกรณ์ IoT
 
-## 🧪 Laboratory 1: Environment Setup & Simple Identification
+## 📋 Prerequisites | สิ่งที่ต้องเตรียม
+- [EN] Computer with Python & Webcam. [TH] คอมพิวเตอร์พร้อมกล้อง Webcam
+- [EN] ESP32 (Optional). [TH] บอร์ด ESP32 (ถ้ามี)
 
-**[EN] Objective:** Learn how to set up the software environment and perform a simple face registration.
-**[TH] วัตถุประสงค์:** เรียนรู้วิธีการตั้งค่าสภาพแวดล้อมซอฟต์แวร์และการลงทะเบียนใบหน้าเบื้องต้น
+## 🧪 Step-by-Step | ขั้นตอนปฏิบัติ
+### 1. Model Deployment | การติดตั้งโมเดล
+1. Install dependencies using `pip install -r requirements.txt`.
+2. Execute `python download_models.py` and observe the ONNX model files in the `models/` folder.
+3. **Question**: Why do we use ONNX instead of raw Python code for models?
 
-1. **Task 1:** Install all dependencies from `requirements.txt`. Ensure `dlib` is installed correctly.
-2. **Task 2:** Run `gui.py` and register your name with a live capture.
-3. **Task 3:** Verification—close the software, restart it, and see if it still recognizes you.
+### 2. Face Registration | การลงทะเบียนใบหน้า
+1. Run `python gui.py`.
+2. Register your face using the **CAPTURE FACE** button.
+3. Observe how a new folder is created inside `known_faces/`.
 
----
+### 3. Face Identification | การระบุตัวตน
+1. Show your face to the camera.
+2. Observe the green/red bounding boxes and the identification results.
+3. Test with different lighting conditions and angles.
 
-## 🧪 Laboratory 2: Multi-person Recognition & Performance
+### 4. IoT Integration | การทำงานร่วมกับ IoT
+1. Enter the IP address of your ESP32 in the IoT panel.
+2. Toggle the **ENABLE IoT TRIGGER**.
+3. Observe the Logs when a match is found.
+4. **Task**: Explain how the "Cooldown" mechanism helps save resources and prevents hardware stress.
 
-**[EN] Objective:** Understand the impact of multiple users on system performance.
-**[TH] วัตถุประสงค์:** ทำความเข้าใจผลกระทบของการมีผู้ใช้หลายคนต่อประสิทธิภาพของระบบ
+### 5. Hardware Implementation | การติดตั้งฮาร์ดแวร์
+1. Refer to [HARDWARE.md](HARDWARE.md) for the wiring diagram.
+2. Flash the provided Arduino code to your ESP32.
+3. Connect the Relay and Solenoid Lock according to the schematic.
+4. **Test**: Use the **TEST UNLOCK** button in the Python app and verify the Solenoid Lock physically clicks open.
 
-1. **Task 1:** Register 3 different people into the system.
-2. **Task 2:** Have all 3 people stand in front of the camera at once.
-3. **Task 3:** Observe the status bar in the GUI. Does the "Scanning..." or "Detected..." text update smoothly? Open Task Manager (Windows) and check CPU usage percent.
-
----
-
-## 🧪 Laboratory 3: Stress Test (Lighting & Rotation)
-
-**[EN] Objective:** Discover the limitations of HOG and Face Embeddings.
-**[TH] วัตถุประสงค์:** ค้นหาข้อจำกัดของเทคนิค HOG และ Face Embeddings
-
-1. **Variable A (Lighting):** Test the recognition under very low light. At what point does it fail?
-2. **Variable B (Rotation):** Rotate your head significantly (look up, down, side). How many degrees can you rotate before the landmark detection fails?
-3. **Variable C (Tolerance):** Edit `main.py` and change `self.tolerance` from `0.6` to `0.4`. Does it make the system more or less "strict"? Explain your findings.
-
----
-
-## 🏁 Assignment Submission | ผลการทดลอง
-
-[EN] Students must submit a short screen recording demonstrating successful identification and a README summary of their Lab 3 findings.
-[TH] นักศึกษาต้องส่งคลิปวิดีโอบันทึกหน้าจอที่แสดงการระบุตัวตนที่สำเร็จ และสรุปผลการทดลอง Lab 3 ในรูปแบบไฟล์ README
+## 📝 Discussion | ประเด็นการสนทนา
+- [EN] How does the system handle "Unknown" people? [TH] ระบบจัดการกับคนแปลกหน้าที่ไม่รู้จักอย่างไร?
+- [EN] Privacy implications? [TH] ผลกระทบด้านความเป็นส่วนตัวมีอะไรบ้าง?
